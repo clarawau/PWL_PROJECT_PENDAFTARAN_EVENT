@@ -7,12 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 class Event extends Model
 {
     protected $fillable = [
-        'category_id', 'title', 'description', 'date',
+        'category_id', 'title', 'description', 'date', 'end_date', // <-- tambahkan 'end_date' di sini
         'location', 'quota', 'poster', 'status',
     ];
 
     protected $casts = [
         'date' => 'datetime',
+        'end_date' => 'datetime', // <-- tambahkan baris ini
     ];
 
     public function category()
@@ -24,4 +25,4 @@ class Event extends Model
     {
         return $this->hasMany(Registration::class);
     }
- }
+}

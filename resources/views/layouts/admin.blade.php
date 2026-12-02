@@ -20,6 +20,10 @@
                 <div class="flex items-center gap-4 text-sm font-medium">
                     <a href="{{ route('admin.dashboard') }}"
                        class="{{ request()->routeIs('admin.dashboard') ? 'text-indigo-600' : 'text-slate-600 hover:text-indigo-600' }}">Dashboard</a>
+                    <a href="{{ route('admin.categories.index') }}"
+                       class="{{ request()->routeIs('admin.categories.*') ? 'text-indigo-600' : 'text-slate-600 hover:text-indigo-600' }}">Kategori</a>
+                    <a href="{{ route('admin.events.index') }}"
+                       class="{{ request()->routeIs('admin.events.*') ? 'text-indigo-600' : 'text-slate-600 hover:text-indigo-600' }}">Event</a>
                     <a href="{{ route('admin.users.index') }}"
                        class="{{ request()->routeIs('admin.users.*') ? 'text-indigo-600' : 'text-slate-600 hover:text-indigo-600' }}">Users</a>
                 </div>
