@@ -20,24 +20,23 @@
             </a>
 
             <div class="flex items-center gap-3 text-sm font-medium">
-                @auth
-                    @if (Route::has('dashboard'))
-                        <a href="{{ route('dashboard') }}" class="text-slate-600 hover:text-indigo-600">Dashboard</a>
-                    @endif
-                    @if (Route::has('logout'))
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit" class="rounded-lg border border-slate-300 px-3 py-1.5 hover:bg-slate-100">Logout</button>
-                        </form>
-                    @endif
-                @else
-                    @if (Route::has('login'))
-                        <a href="{{ route('login') }}" class="text-slate-600 hover:text-indigo-600">Login</a>
-                    @endif
-                    @if (Route::has('register'))
-                        <a href="{{ route('register') }}" class="rounded-lg bg-indigo-600 px-4 py-1.5 text-white hover:bg-indigo-700">Daftar Akun</a>
-                    @endif
-                @endauth
+               @guest
+    <a href="{{ route('login') }}" class="text-slate-600 hover:text-indigo-600">Login</a>
+    <a href="{{ route('register') }}" class="rounded-lg bg-indigo-600 px-4 py-1.5 text-white hover:bg-indigo-700">Daftar</a>
+@endguest
+
+@auth
+    @if (auth()->user()->role === 'admin')
+        <a href="{{ route('admin.dashboard') }}" class="text-slate-600 hover:text-indigo-600">Dashboard Admin</a>
+    @else
+        <span class="text-slate-600">{{ auth()->user()->name }}</span>
+    @endif
+
+    <form method="POST" action="{{ route('logout') }}">
+        @csrf
+        <button type="submit" class="rounded-lg border border-slate-300 px-3 py-1.5 hover:bg-slate-100">Logout</button>
+    </form>
+@endauth
             </div>
         </div>
     </nav>

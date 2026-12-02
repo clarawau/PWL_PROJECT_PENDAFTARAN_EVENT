@@ -46,6 +46,7 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect(route('dashboard', absolute: false));
+        // Akun baru otomatis role 'user' (default kolom di database)
+return redirect()->route('home');
     }
 }
