@@ -3,33 +3,25 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Event extends Model
+class event extends Model
 {
     protected $fillable = [
-        'category_id',
-        'title',
-        'description',
-        'date',
-        'location',
-        'quota',
-        'poster',
+        'category_id', 'title', 'description', 'date',
+        'location', 'quota', 'poster', 'status',
     ];
 
     protected $casts = [
         'date' => 'datetime',
-        'quota' => 'integer',
     ];
 
-    public function category(): BelongsTo
+    public function category()
     {
         return $this->belongsTo(Category::class);
     }
 
-    public function registrations(): HasMany
+    public function registrations()
     {
         return $this->hasMany(Registration::class);
     }
-}
+ }
