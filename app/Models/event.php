@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Event extends Model
 {
     protected $fillable = [
-        'category_id', 'title', 'description', 'date', 'end_date', // <-- tambahkan 'end_date' di sini
+        'category_id', 'title', 'description', 'date', 'end_date', // <-- tambahkan 'end_date' di sini untuk atur waktu event
         'location', 'quota', 'poster', 'status',
     ];
 
