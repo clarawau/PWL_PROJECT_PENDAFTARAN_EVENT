@@ -29,7 +29,8 @@
     @if (auth()->user()->role === 'admin')
         <a href="{{ route('admin.dashboard') }}" class="text-slate-600 hover:text-indigo-600">Dashboard Admin</a>
     @else
-        <span class="text-slate-600">{{ auth()->user()->name }}</span>
+        <a href="{{ route('my.registrations') }}" class="text-slate-600 hover:text indigo-600">Pendaftaran Saya</a>
+        <span class="text-slate-500">{{ auth()->user()->name }}</span>
     @endif
 
     <form method="POST" action="{{ route('logout') }}">
@@ -40,6 +41,17 @@
             </div>
         </div>
     </nav>
+
+    @if (session('success'))
+        <div class="max-w-6xl mx-auto px-4 pt-4">
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">{{ session('success') }}</div>
+        </div>
+    @endif
+    @if (session('error'))
+    <div class="max-w-6xl mx-auto px-4 pt-4">
+    <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{{ session('error') }}</div>
+    </div>
+    @endif
 
     {{-- Hero --}}
     <header class="bg-gradient-to-br from-indigo-600 via-indigo-500 to-violet-600 text-white">
@@ -113,11 +125,11 @@
                             </div>
                         </div>
 
-                        <div class="mt-auto pt-5">
-                            <a href="{{ $detailUrl }}"
-                               class="block w-full rounded-lg bg-indigo-600 py-2.5 text-center text-sm font-semibold text-white hover:bg-indigo-700">
-                                {{ $sisa === 0 ? 'Kuota Penuh' : 'Lihat Detail' }}
-                            </a>
+                        <div class="mt-auto space-y-2 pt-5">
+                            @if (Route::has('events.show'))
+                                <a href="{{ route('events.show', $event) }}"class="block w-full rounded-lg border border-indigo-200 py-2.5 text-center text-sm font-semibold text-indigo-600 hover:bg-indigo-50">Lihat Detail</a>
+                            @endif
+                            @include('partials.register-button', ['event' => $event])
                         </div>
                     </div>
                 </article>

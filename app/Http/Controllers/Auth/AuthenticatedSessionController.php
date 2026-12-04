@@ -29,13 +29,13 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         // Admin -> dashboard admin, user biasa -> home
-if ($request->user()->role === 'admin') {
-    return redirect()->intended(route('admin.dashboard'));
-}
+        if ($request->user()->role === 'admin') {
+            return redirect()->intended(route('admin.dashboard'));
+    }
 
-$request->session()->forget('url.intended');
+        $request->session()->forget('url.intended');
 
-return redirect()->route('home');
+        return redirect()->route('my.registrations');
     }
 
     /**
