@@ -6,8 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class Registration extends Model
 {
-   protected $fillable = ['user_id', 'event_id', 'registered_at', 'status'];
-   protected $casts = [
+    public const STATUSES = [
+        'pending',
+        'approved',
+        'rejected'
+    ];
+    protected $fillable = ['user_id', 'event_id', 'registered_at', 'status'];
+    protected $casts = [
     'registered_at' => 'datetime',
 ];
 

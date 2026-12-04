@@ -8,28 +8,43 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\EventController;
+use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\Admin\RegistrationController as AdminRegistrationController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::redirect('/home', '/');
 
-// Tetap ada karena dipakai controller bawaan Breeze, tapi hanya me-redirect sesuai role
+//redirect sesuai role
 Route::get('/dashboard', function () {
     return Auth::user()->role === 'admin'
         ? redirect()->route('admin.dashboard')
-        : redirect()->route('home');
+        : redirect()->route('my.registrations');
 })->middleware('auth')->name('dashboard');
 
-// ===== Area Admin =====
-// Anggota lain tinggal menambah route di dalam grup ini.
+//area Admin
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
-    // hln:
     Route::resource('categories', CategoryController::class)->except(['show']);
     Route::resource('events', EventController::class);
+
+    //halaman masuk
+    Route::get('/registrations', [AdminRegistrationController::class, 'index'])->name('registrations.index');
+    Route::get('/registrations/{registration}', [AdminRegistrationController::class, 'show'])->name('registrations.show');
+    Route::patch('/registrations/{registration}/status', [AdminRegistrationController::class, 'updateStatus'])->name('registrations.status');
+
+
 });
+
+//area User
+Route::middleware('auth')->group(function () {
+    Route::post('/events/{event}/register', [RegistrationController::class, 'store'])->name('events.register');
+    Route::get('/my-registrations', [RegistrationController::class, 'index'])->name('my.registrations');
+    Route::delete('/registrations/{registration}', [RegistrationController::class, 'destroy'])->name('registrations.destroy');
+});
+
 
 
 

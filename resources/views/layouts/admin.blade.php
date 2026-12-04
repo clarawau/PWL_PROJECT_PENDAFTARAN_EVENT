@@ -24,6 +24,8 @@
                        class="{{ request()->routeIs('admin.categories.*') ? 'text-indigo-600' : 'text-slate-600 hover:text-indigo-600' }}">Kategori</a>
                     <a href="{{ route('admin.events.index') }}"
                        class="{{ request()->routeIs('admin.events.*') ? 'text-indigo-600' : 'text-slate-600 hover:text-indigo-600' }}">Event</a>
+                    <a href="{{ route('admin.registrations.index') }}"
+                       class="{{ request()->routeIs('admin.registrations.*') ? 'text-indigo-600' : 'text-slate-600 hover:text-indigo-600' }}">Pendaftar</a>
                     <a href="{{ route('admin.users.index') }}"
                        class="{{ request()->routeIs('admin.users.*') ? 'text-indigo-600' : 'text-slate-600 hover:text-indigo-600' }}">Users</a>
                 </div>
