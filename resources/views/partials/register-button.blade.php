@@ -22,7 +22,8 @@
     @elseif ($penuh)
     <span class="{{ $nonaktif }}">Kuota penuh</span>
     @else
-        <form method="POST" action="{{ route('events.register', $event) }}">
+        <form method="POST" action="{{ route('events.register', $event) }}"
+      onsubmit="return confirm('Yakin mau daftar event {{ addslashes($event->title) }}?')">
         @csrf
         <button type="submit" class="{{ $aktif }}">Daftar Sekarang</button>
         </form>

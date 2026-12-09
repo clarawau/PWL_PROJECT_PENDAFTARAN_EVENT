@@ -78,6 +78,21 @@
             </div>
         </div>
 
+        {{-- Pencarian dan filter (grc) --}}
+        <form id="search-form" method="GET" action="{{ route('home') }}" class="mb-8 flex flex-col gap-3 sm:flex-row">
+            <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari judul atau lokasi..."
+                   class="flex-1 rounded-lg border border-slate-300 px-4 py-2.5 text-sm focus:border-indigo-500 focus:outline-none">
+            <select name="category" class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm focus:border-indigo-500 focus:outline-none">
+                <option value="">Semua kategori</option>
+                @foreach ($categories as $category)
+                    <option value="{{ $category->id }}" @selected(request('category') == $category->id)>{{ $category->name }}</option>
+                @endforeach
+            </select>
+            <button type="submit" class="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">Cari</button>
+            <a id="search-reset" href="{{ route('home') }}" class="{{ request()->filled('q') || request()->filled('category') ? '' : 'hidden' }} rounded-lg border border-slate-300 px-5 py-2.5 text-center text-sm font-semibold text-slate-600 hover:bg-slate-100">Reset</a>
+        </form>
+
+
         <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             @forelse ($events as $event)
                 @php
@@ -120,8 +135,8 @@
                                 </span>
                             </div>
                             <div class="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                                <div class="h-full rounded-full {{ $sisa === 0 ? 'bg-red-500' : 'bg-indigo-500' }}"
-                                     style="width: {{ $persen }}%"></div>
+                                  <div class="h-full rounded-full {{ $sisa === 0 ? 'bg-red-500' : 'bg-indigo-500' }}"
+                                      @style(['width' => $persen . '%'])></div>
                             </div>
                         </div>
 
@@ -136,8 +151,14 @@
             @empty
                 <div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center">
                     <p class="text-4xl">📭</p>
+                    @if (request()->filled('q') || request()->filled('category'))
+                        <p class="mt-3 font-semibold">Event tidak ditemukan</p>
+                        <p class="text-sm text-slate-500">Coba kata kunci atau kategori lain.</p>
+                        <a href="{{ route('home') }}" class="mt-4 inline-block rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Reset</a>
+                    @else
                     <p class="mt-3 font-semibold">Belum ada event yang akan datang</p>
                     <p class="text-sm text-slate-500">Cek lagi nanti ya.</p>
+                    @endif
                 </div>
             @endforelse
         </div>
@@ -172,6 +193,76 @@
     <footer class="border-t border-slate-200 py-6 text-center text-sm text-slate-500">
         &copy; {{ date('Y') }} Event Kampus
     </footer>
+
+    {{-- Live search (grc): filter event tanpa reload halaman --}}
+    <script>
+    (function () {
+        var form  = document.getElementById('search-form');
+        if (!form) return;
+
+        var input = form.querySelector('input[name="q"]');
+        var select = form.querySelector('select[name="category"]');
+        var reset = document.getElementById('search-reset');
+        var timer = null, controller = null;
+
+        // grid event tepat setelah form, pagination tepat setelah grid
+        function targets(root) {
+            var f = root.querySelector('#search-form');
+            var grid = f ? f.nextElementSibling : null;
+            var pager = grid ? grid.nextElementSibling : null;
+            return { grid: grid, pager: pager };
+        }
+
+        function buildUrl() {
+            var params = new URLSearchParams();
+            if (input.value.trim() !== '') params.set('q', input.value.trim());
+            if (select.value !== '') params.set('category', select.value);
+            var qs = params.toString();
+            return form.action + (qs ? '?' + qs : '');
+        }
+
+        function load() {
+            var url = buildUrl();
+            if (controller) controller.abort();
+            controller = new AbortController();
+
+            fetch(url, { signal: controller.signal, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(function (r) { return r.text(); })
+                .then(function (html) {
+                    var doc = new DOMParser().parseFromString(html, 'text/html');
+                    var now = targets(document), next = targets(doc);
+                    if (!now.grid || !next.grid) { window.location.href = url; return; }
+
+                    now.grid.innerHTML = next.grid.innerHTML;
+                    if (now.pager && next.pager) now.pager.innerHTML = next.pager.innerHTML;
+
+                    history.replaceState(null, '', url);
+                    var filtered = input.value.trim() !== '' || select.value !== '';
+                    reset.classList.toggle('hidden', !filtered);
+                })
+                .catch(function (e) { /* request dibatalkan karena ada ketikan baru */ });
+        }
+
+        input.addEventListener('input', function () {
+            clearTimeout(timer);
+            timer = setTimeout(load, 200); // jeda 200 ms supaya tidak request tiap huruf
+        });
+        select.addEventListener('change', load);
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            clearTimeout(timer);
+            load();
+        });
+
+        reset.addEventListener('click', function (e) {
+            e.preventDefault();
+            input.value = '';
+            select.value = '';
+            load();
+        });
+    })();
+    </script>
 
 </body>
 </html>

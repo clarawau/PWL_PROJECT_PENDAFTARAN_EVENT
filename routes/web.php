@@ -10,9 +10,12 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\Admin\RegistrationController as AdminRegistrationController;
+use App\Http\Controllers\PublicEventController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::redirect('/home', '/');
+
+Route::get('/events/{event}', [PublicEventController::class, 'show'])->name('events.show');
 
 //redirect sesuai role
 Route::get('/dashboard', function () {
