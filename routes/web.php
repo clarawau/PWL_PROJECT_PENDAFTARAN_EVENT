@@ -21,7 +21,7 @@ Route::get('/events/{event}', [PublicEventController::class, 'show'])->name('eve
 Route::get('/dashboard', function () {
     return Auth::user()->role === 'admin'
         ? redirect()->route('admin.dashboard')
-        : redirect()->route('my.registrations');
+        : redirect()->route('home');
 })->middleware('auth')->name('dashboard');
 
 //area Admin
