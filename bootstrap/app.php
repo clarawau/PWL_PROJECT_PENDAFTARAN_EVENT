@@ -19,7 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
     // User yang sudah login lalu membuka /login atau /register
     $middleware->redirectUsersTo(fn () => auth()->user()?->role === 'admin'
         ? route('admin.dashboard')
-        : route('my.registrations'));
+        : route('home'));
 })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
