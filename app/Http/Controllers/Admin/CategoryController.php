@@ -12,8 +12,10 @@ class CategoryController extends Controller
     public function index(Request $request)
     {
         $categories = Category::withCount('events')
-            ->when($request->q, function ($query, $q) {
-                $query->where('name', 'like', '%' . $q . '%');
+            // pencarian nama kategori (tidak membedakan huruf besar/kecil)
+            ->when($request->filled('q'), function ($query) use ($request) {
+                $keyword = '%' . mb_strtolower(trim($request->q)) . '%';
+                $query->whereRaw('LOWER(name) LIKE ?', [$keyword]);
             })
             ->orderBy('name')
             ->paginate(10)

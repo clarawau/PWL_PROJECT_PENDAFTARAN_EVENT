@@ -11,7 +11,7 @@
 @endphp
 
 @guest
-    <a href="{{ route('login') }}" class="{{ $aktif }}">Login untuk daftar</a>
+    <a href="{{ route('login') }}" class="{{ $aktif }}">Masuk untuk daftar event</a>
 @else
     @if (auth()->user()->role === 'admin')
         <span class="{{ $nonaktif }}">Admin tidak dapat mendaftar</span>

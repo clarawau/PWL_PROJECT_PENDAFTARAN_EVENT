@@ -21,8 +21,8 @@
 
             <div class="flex items-center gap-3 text-sm font-medium">
                @guest
-    <a href="{{ route('login') }}" class="text-slate-600 hover:text-indigo-600">Login</a>
-    <a href="{{ route('register') }}" class="rounded-lg bg-indigo-600 px-4 py-1.5 text-white hover:bg-indigo-700">Daftar</a>
+    <a href="{{ route('login') }}" class="text-slate-600 hover:text-indigo-600">Masuk</a>
+    <a href="{{ route('register') }}" class="rounded-lg bg-indigo-600 px-4 py-1.5 text-white hover:bg-indigo-700">Daftar Akun</a>
 @endguest
 
 @auth
@@ -35,7 +35,7 @@
 
     <form method="POST" action="{{ route('logout') }}">
         @csrf
-        <button type="submit" class="rounded-lg border border-slate-300 px-3 py-1.5 hover:bg-slate-100">Logout</button>
+        <button type="submit" class="rounded-lg border border-slate-300 px-3 py-1.5 hover:bg-slate-100">Keluar</button>
     </form>
 @endauth
             </div>
@@ -174,7 +174,7 @@
                 <div>
                     <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-lg font-bold text-indigo-600">1</div>
                     <h3 class="mt-3 font-semibold">Buat akun</h3>
-                    <p class="text-sm text-slate-500">Daftar dan login terlebih dahulu.</p>
+                    <p class="text-sm text-slate-500">Daftar dan Masuk terlebih dahulu.</p>
                 </div>
                 <div>
                     <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-lg font-bold text-indigo-600">2</div>

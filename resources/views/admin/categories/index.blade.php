@@ -29,7 +29,7 @@
 
     <!-- Pencarian Nama -->
     <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <form method="GET" action="{{ route('admin.categories.index') }}" class="flex flex-wrap gap-2">
+        <form id="category-search" method="GET" action="{{ route('admin.categories.index') }}" class="flex flex-wrap gap-2">
             <input type="text" name="q" value="{{ request('q') }}"
                    placeholder="Cari nama kategori..."
                    class="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full sm:w-80 focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -37,12 +37,10 @@
                     class="px-4 py-2 bg-slate-800 text-white text-sm font-medium rounded-lg hover:bg-slate-700">
                 Cari
             </button>
-            @if (request('q'))
-                <a href="{{ route('admin.categories.index') }}"
-                   class="px-4 py-2 bg-slate-100 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-200">
-                    Reset
-                </a>
-            @endif
+            <a id="category-reset" href="{{ route('admin.categories.index') }}"
+               class="{{ request('q') ? '' : 'hidden' }} px-4 py-2 bg-slate-100 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-200">
+                Reset
+            </a>
         </form>
     </div>
 
@@ -94,4 +92,69 @@
         </div>
     </div>
 </div>
+
+{{-- Live search kategori: filter tanpa reload halaman --}}
+<script>
+(function () {
+    var form  = document.getElementById('category-search');
+    if (!form) return;
+
+    var input = form.querySelector('input[name="q"]');
+    var reset = document.getElementById('category-reset');
+    var timer = null, controller = null;
+
+    // kartu tabel ada tepat setelah kartu pencarian
+    function parts(root) {
+        var f = root.querySelector('#category-search');
+        var card = f ? f.closest('.bg-white').nextElementSibling : null;
+        return {
+            tbody: card ? card.querySelector('tbody') : null,
+            pager: card ? card.querySelector('.border-t') : null
+        };
+    }
+
+    function buildUrl() {
+        var q = input.value.trim();
+        return form.action + (q !== '' ? '?q=' + encodeURIComponent(q) : '');
+    }
+
+    function load() {
+        var url = buildUrl();
+        if (controller) controller.abort();
+        controller = new AbortController();
+
+        fetch(url, { signal: controller.signal, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (r) { return r.text(); })
+            .then(function (html) {
+                var doc = new DOMParser().parseFromString(html, 'text/html');
+                var now = parts(document), next = parts(doc);
+                if (!now.tbody || !next.tbody) { window.location.href = url; return; }
+
+                now.tbody.innerHTML = next.tbody.innerHTML;
+                if (now.pager && next.pager) now.pager.innerHTML = next.pager.innerHTML;
+
+                history.replaceState(null, '', url);
+                reset.classList.toggle('hidden', input.value.trim() === '');
+            })
+            .catch(function () { /* dibatalkan karena ada ketikan baru */ });
+    }
+
+    input.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(load, 150);
+    });
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        clearTimeout(timer);
+        load();
+    });
+
+    reset.addEventListener('click', function (e) {
+        e.preventDefault();
+        input.value = '';
+        load();
+    });
+})();
+</script>
 @endsection
