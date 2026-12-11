@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 class RegistrationController extends Controller
 {
 
+//Panel admin, untuk filtering terhdapat user dan event, dan status pendaftaran.
 //Daftar semua pendaftar: cari nama peserta, filter event, filter status
 public function index(Request $request)
 {

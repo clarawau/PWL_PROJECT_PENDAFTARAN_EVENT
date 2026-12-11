@@ -5,7 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
 class Registration extends Model
-{
+{   
+    //pembuatan status konfirmasi untuk user
     public const STATUSES = [
         'pending',
         'approved',

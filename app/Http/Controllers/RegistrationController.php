@@ -6,9 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 class RegistrationController extends Controller
 {
-    
-    //User mendaftar ke sebuah event.
-    
+    //User mendaftar ke sebuah event.    
     public function store(Event $event)
     {
         $user = auth()->user();
@@ -48,8 +46,6 @@ class RegistrationController extends Controller
     }
     
     //riwayat pendaftaran milik user yang sedang login, bisa difilter per status.
-     
-
     public function index(Request $request)
     {
         $status = $request->query('status');
@@ -64,10 +60,7 @@ class RegistrationController extends Controller
         return view('registrations.index', compact('registrations', 'status'));
 }
 
-
 //batal daftar: hanya milik sendiri dan hanya yang masih pending.
-
-
 public function destroy(Registration $registration)
 {
     if ((int) $registration->user_id !== (int) auth()->id()) {abort(403);
