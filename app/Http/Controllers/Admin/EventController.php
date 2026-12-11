@@ -17,8 +17,10 @@ class EventController extends Controller
 
         $events = Event::with('category')
             ->withCount('registrations')
-            ->when($request->q, function ($query, $q) {
-                $query->where('title', 'like', '%' . $q . '%');
+            // pencarian judul (tidak membedakan huruf besar/kecil)
+            ->when($request->filled('q'), function ($query) use ($request) {
+                $keyword = '%' . mb_strtolower(trim($request->q)) . '%';
+                $query->whereRaw('LOWER(title) LIKE ?', [$keyword]);
             })
             ->when($request->category, function ($query, $categoryId) {
                 $query->where('category_id', $categoryId);
@@ -85,7 +87,7 @@ class EventController extends Controller
                 $q->where('end_date', '>', $startDateTime)
                   ->orWhere(function ($q2) use ($startDateTime) {
                       $q2->whereNull('end_date')
-                         ->whereRaw('DATE_ADD(date, INTERVAL 2 HOUR) > ?', [$startDateTime]);
+                         ->where('date', '>', $startDateTime->copy()->subHours(2));
                   });
             })
             ->exists();
@@ -179,7 +181,7 @@ class EventController extends Controller
                 $q->where('end_date', '>', $startDateTime)
                   ->orWhere(function ($q2) use ($startDateTime) {
                       $q2->whereNull('end_date')
-                         ->whereRaw('DATE_ADD(date, INTERVAL 2 HOUR) > ?', [$startDateTime]);
+                         ->where('date', '>', $startDateTime->copy()->subHours(2));
                   });
             })
             ->exists();
